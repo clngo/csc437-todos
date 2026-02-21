@@ -1,34 +1,87 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { nanoid } from 'nanoid'
 import './App.css'
+import AddTaskForm from './AddTaskForm'
+import TodoItem from './TodoItem'
+import Modal from './Modal'
+
+const INITIAL_TASK_LIST = [
+  { id: 'todo-0', name: 'Eat', isComplete: true },
+  { id: 'todo-1', name: 'Sleep', isComplete: false },
+  { id: 'todo-2', name: 'Repeat', isComplete: false },
+]
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [taskList, setTaskList] = useState(INITIAL_TASK_LIST)
+  const [isAddTaskModalOpen, setIsAddTaskModalOpen] = useState(false)
+
+  function addTask(taskName) {
+    const name = taskName.trim()
+    if (!name) {
+      return
+    }
+
+    const newTask = {
+      id: nanoid(),
+      name,
+      isComplete: false,
+    }
+
+    setTaskList((previousTasks) => [...previousTasks, newTask])
+    setIsAddTaskModalOpen(false)
+  }
+
+  function toggleTaskCompleted(id) {
+    const updatedTasks = taskList.map((task) => {
+      if (id === task.id) {
+        return { ...task, isComplete: !task.isComplete }
+      }
+
+      return task
+    })
+
+    setTaskList(updatedTasks)
+  }
+
+  function deleteTask(id) {
+    const updatedTasks = taskList.filter((task) => task.id !== id)
+    setTaskList(updatedTasks)
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <main className="m-4 max-w-lg">
+      <button
+        type="button"
+        className="mb-4 rounded bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-700 active:bg-blue-800"
+        onClick={() => setIsAddTaskModalOpen(true)}
+      >
+        Add Task
+      </button>
+
+      <Modal
+        headerLabel="Add Task"
+        isOpen={isAddTaskModalOpen}
+        onCloseRequested={() => setIsAddTaskModalOpen(false)}
+      >
+        <AddTaskForm onNewTask={addTask} />
+      </Modal>
+
+      <section>
+        <h1 className="text-xl font-bold">To do</h1>
+        <ul>
+          {taskList.map((task) => (
+            <TodoItem
+              key={task.id}
+              id={task.id}
+              name={task.name}
+              isComplete={task.isComplete}
+              onToggleCompleted={toggleTaskCompleted}
+              onDeleteTask={deleteTask}
+            />
+          ))}
+        </ul>
+      </section>
+    </main>
   )
 }
 
